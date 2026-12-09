@@ -248,6 +248,17 @@
   .scheduler-tz{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text-dim);font-weight:600;margin-bottom:24px;flex-wrap:wrap;}
   .scheduler-tz svg{width:16px;height:16px;flex-shrink:0;color:var(--text-faint);}
   .schedule-note{font-size:12.5px;color:var(--text-faint);margin-top:14px;}
+  .calendly-wrap{background:var(--panel);border:1px solid var(--border-soft);border-radius:28px;overflow:hidden;}
+  .calendly-inline-widget{min-width:320px;height:720px;}
+
+  /* Estado de formularios (reemplaza los alert) */
+  .hp-field{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden;}
+  .form-status{display:none;font-size:13.5px;line-height:1.5;padding:12px 14px;border-radius:12px;border:1px solid var(--border);}
+  .form-status.is-visible{display:block;}
+  .form-status.is-ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08);color:var(--text);}
+  .form-status.is-error{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08);color:var(--text);}
+  .form-legal{font-size:12px;color:var(--text-faint);}
+  select:invalid{color:var(--text-faint);}
 
   /* SEGURIDAD */
   .security-row{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;border-top:1px solid var(--border-soft);padding-top:50px;}
@@ -552,7 +563,8 @@
       <h2>Agendá una reunión con nosotros</h2>
       <p>Elegí un día y horario disponible y coordinamos una llamada por Meet para hablar de tu proyecto.</p>
     </div>
-    <div class="scheduler reveal">
+    <div class="calendly-wrap reveal" id="calendly-wrap" hidden></div>
+    <div class="scheduler reveal" id="scheduler-fallback">
       <div class="scheduler-grid">
         <div class="scheduler-calendar">
           <div class="scheduler-cal-header">
@@ -585,13 +597,15 @@
       <form id="schedule-form" onsubmit="return agendarReunion(event)">
         <input type="hidden" name="fecha" id="reunion-fecha">
         <input type="hidden" name="hora" id="reunion-hora">
+        <div class="hp-field" aria-hidden="true"><label>Sitio web <input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
         <div class="form-row">
-          <input type="text" name="nombre" placeholder="Nombre completo" required>
-          <input type="email" name="email" placeholder="Email" required>
+          <input type="text" name="nombre" placeholder="Nombre completo" autocomplete="name" required minlength="2" maxlength="120">
+          <input type="email" name="email" placeholder="Email" autocomplete="email" required maxlength="160">
         </div>
-        <input type="tel" name="telefono" placeholder="Teléfono / WhatsApp">
+        <input type="tel" name="telefono" placeholder="Teléfono / WhatsApp" autocomplete="tel" maxlength="40">
         <textarea name="mensaje" placeholder="¿De qué te gustaría hablar? (opcional)"></textarea>
         <button type="submit" class="btn btn-primary" id="schedule-submit" disabled>Agendar reunión <span class="btn-arrow"></span></button>
+        <div class="form-status" role="status" aria-live="polite"></div>
       </form>
       <p class="schedule-note">Te confirmamos la reunión por WhatsApp o email en las próximas horas.</p>
     </div>
@@ -643,23 +657,27 @@
         </a>
       </div>
       <form id="contact-form" onsubmit="return enviarConsulta(event)">
+        <div class="hp-field" aria-hidden="true"><label>Sitio web <input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
         <div class="form-row">
-          <input type="text" name="nombre" placeholder="Nombre completo" required>
-          <input type="email" name="email" placeholder="Email" required>
+          <input type="text" name="nombre" placeholder="Nombre completo" autocomplete="name" required minlength="2" maxlength="120">
+          <input type="email" name="email" placeholder="Email" autocomplete="email" required maxlength="160">
         </div>
         <div class="form-row">
-          <input type="tel" name="telefono" placeholder="Teléfono">
-          <select name="tipo">
-            <option>Tipo de proyecto</option>
+          <input type="tel" name="telefono" placeholder="Teléfono / WhatsApp" autocomplete="tel" maxlength="40">
+          <input type="text" name="empresa" placeholder="Empresa (opcional)" autocomplete="organization" maxlength="120">
+        </div>
+        <select name="proyecto" required>
+            <option value="" disabled selected>Tipo de proyecto</option>
             <option>Desarrollo Web</option>
             <option>App Móvil</option>
             <option>Software a Medida</option>
             <option>Cloud & DevOps</option>
             <option>Otro</option>
-          </select>
-        </div>
-        <textarea name="mensaje" placeholder="Contanos brevemente sobre tu proyecto..."></textarea>
+        </select>
+        <textarea name="mensaje" placeholder="Contanos brevemente sobre tu proyecto..." required minlength="10" maxlength="3000"></textarea>
         <button type="submit" class="btn btn-primary">Enviar consulta <span class="btn-arrow"></span></button>
+        <div class="form-status" role="status" aria-live="polite"></div>
+        <p class="form-legal">Usamos tus datos solo para responder tu consulta. Te respondemos desde victor@codesoftapp.com.</p>
       </form>
     </div>
   </div>
@@ -691,7 +709,7 @@
       </div>
       <div class="footer-col">
         <h5>Contacto</h5>
-        <a href="mailto:contacto@codesoftapp.com">contacto@codesoftapp.com</a>
+        <a href="mailto:victor@codesoftapp.com">victor@codesoftapp.com</a>
         <a href="https://wa.me/59163968427" target="_blank" rel="noopener">+591 6396-8427 (WhatsApp)</a>
         <a href="#">Bolivia</a>
       </div>
@@ -704,8 +722,31 @@
 </footer>
 
 <script>
-  const SUPABASE_FN_URL = 'https://wprxcaxparunmmhzjgka.supabase.co/functions/v1/enviar-consulta';
-  const SUPABASE_ANON_KEY = 'sb_publishable_js9ssXYEUtHxrIc287eSkQ_KyekW6_c';
+  // ===== Configuración de contacto =====
+  // Formularios → /api/contacto (Vercel + Resend) → victor@codesoftapp.com
+  const CONTACT_ENDPOINT = '/api/contacto';
+  // Pegá acá tu link de Calendly (ej. 'https://calendly.com/victor-codesoft/30min').
+  // Vacío = se usa el calendario propio de la web, que manda la solicitud por email.
+  const CALENDLY_URL = '';
+
+  function mostrarEstado(form, tipo, texto){
+    const box = form.querySelector('.form-status');
+    if(!box) return;
+    box.className = 'form-status is-visible ' + (tipo === 'ok' ? 'is-ok' : 'is-error');
+    box.textContent = texto;
+  }
+
+  async function enviarFormulario(form, payload){
+    const res = await fetch(CONTACT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    let data = {};
+    try{ data = await res.json(); }catch(e){}
+    if(!res.ok) throw new Error(data.error || 'No pudimos enviar el mensaje.');
+    return data;
+  }
 
   async function enviarConsulta(event){
     event.preventDefault();
@@ -714,30 +755,24 @@
     const btnTextoOriginal = btn.innerHTML;
 
     const payload = {
+      tipo_formulario: 'consulta',
+      sitio_web: form.sitio_web.value,
       nombre: form.nombre.value.trim(),
       email: form.email.value.trim(),
       telefono: form.telefono.value.trim(),
-      tipo: form.tipo.value,
+      empresa: form.empresa.value.trim(),
+      proyecto: form.proyecto.value,
       mensaje: form.mensaje.value.trim(),
     };
 
     btn.disabled = true;
     btn.innerHTML = 'Enviando...';
-
     try{
-      const res = await fetch(SUPABASE_FN_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify(payload),
-      });
-      if(!res.ok) throw new Error('request failed');
-      alert('¡Gracias! Recibimos tu consulta, te contactaremos a la brevedad.');
+      await enviarFormulario(form, payload);
       form.reset();
+      mostrarEstado(form, 'ok', '¡Gracias! Recibimos tu consulta. Te enviamos una confirmación por email y te respondemos en menos de 24 horas.');
     }catch(err){
-      alert('No pudimos enviar tu consulta. Probá de nuevo o escribinos por WhatsApp.');
+      mostrarEstado(form, 'error', (err && err.message ? err.message + ' ' : '') + 'Si persiste, escribinos por WhatsApp al +591 6396-8427.');
     }finally{
       btn.disabled = false;
       btn.innerHTML = btnTextoOriginal;
@@ -745,7 +780,27 @@
     return false;
   }
 
-  const SUPABASE_SCHEDULE_FN_URL = 'https://wprxcaxparunmmhzjgka.supabase.co/functions/v1/agendar-reunion';
+  // Si hay link de Calendly, se muestra Calendly en lugar del calendario propio.
+  (function(){
+    if(!CALENDLY_URL) return;
+    const wrap = document.getElementById('calendly-wrap');
+    const fallback = document.getElementById('scheduler-fallback');
+    if(!wrap) return;
+    const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    const params = new URLSearchParams({ hide_gdpr_banner: '1', locale: 'es' });
+    if(dark){ params.set('background_color', '111111'); params.set('text_color', 'ffffff'); params.set('primary_color', 'ffffff'); }
+    const widget = document.createElement('div');
+    widget.className = 'calendly-inline-widget';
+    widget.dataset.url = CALENDLY_URL + (CALENDLY_URL.includes('?') ? '&' : '?') + params.toString();
+    wrap.appendChild(widget);
+    wrap.hidden = false;
+    if(fallback) fallback.remove();
+    const sc = document.createElement('script');
+    sc.src = 'https://assets.calendly.com/assets/external/widget.js';
+    sc.async = true;
+    document.body.appendChild(sc);
+  })();
+
 
   (function(){
     const calDays = document.getElementById('cal-days');
@@ -887,7 +942,7 @@
     const horaStr = form.hora.value;
 
     if(!fechaStr || !horaStr){
-      alert('Elegí un día y un horario del calendario.');
+      mostrarEstado(form, 'error', 'Elegí un día y un horario del calendario.');
       return false;
     }
 
@@ -895,15 +950,17 @@
     const [y, m, d] = fechaStr.split('-').map(Number);
     const fechaLocal = new Date(y, (m || 1) - 1, d || 1);
     if(fechaLocal.getDay() === 0){
-      alert('Solo agendamos reuniones de lunes a sábado. Elegí otra fecha.');
+      mostrarEstado(form, 'error', 'Solo agendamos reuniones de lunes a sábado. Elegí otra fecha.');
       return false;
     }
     if(horaStr < '08:00' || horaStr > '18:00'){
-      alert('El horario de reuniones es de 8:00 a 18:00 (hora de Bolivia).');
+      mostrarEstado(form, 'error', 'El horario de reuniones es de 8:00 a 18:00 (hora de Bolivia).');
       return false;
     }
 
     const payload = {
+      tipo_formulario: 'reunion',
+      sitio_web: form.sitio_web.value,
       nombre: form.nombre.value.trim(),
       email: form.email.value.trim(),
       telefono: form.telefono.value.trim(),
@@ -916,22 +973,14 @@
     btn.innerHTML = 'Agendando...';
 
     try{
-      const res = await fetch(SUPABASE_SCHEDULE_FN_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify(payload),
-      });
-      if(!res.ok) throw new Error('request failed');
-      alert('¡Listo! Agendamos tu reunión y te la confirmamos a la brevedad.');
+      await enviarFormulario(form, payload);
+      mostrarEstado(form, 'ok', '¡Listo! Recibimos tu solicitud. Te enviamos un email y te confirmamos el horario con el enlace de Meet en las próximas horas.');
       form.reset();
       if(window.__resetScheduler) window.__resetScheduler();
     }catch(err){
-      alert('No pudimos agendar la reunión. Probá de nuevo o escribinos por WhatsApp.');
+      mostrarEstado(form, 'error', (err && err.message ? err.message + ' ' : '') + 'Si persiste, escribinos por WhatsApp al +591 6396-8427.');
     }finally{
-      btn.disabled = false;
+      btn.disabled = !form.hora.value; // sin horario elegido, el botón queda bloqueado
       btn.innerHTML = btnTextoOriginal;
     }
     return false;
