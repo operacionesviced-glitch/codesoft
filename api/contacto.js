@@ -35,7 +35,7 @@ function plantilla(titulo, intro, filas) {
 <p style="margin:0 0 20px;color:#444;font-size:14px;line-height:1.55">${intro}</p>
 ${filas ? `<table cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #eee">${filas}</table>` : ''}
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #eee;color:#999;font-size:12px">codesoftapp.com · WhatsApp +591 6396-8427</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #eee;color:#999;font-size:12px">codesoftapp.com · WhatsApp +591 5783-7764</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -159,7 +159,7 @@ module.exports = async function handler(req, res) {
       `¡Gracias, ${datos.nombre.split(' ')[0]}!`,
       tipo === 'reunion'
         ? `Recibimos tu solicitud de reunión para el <b>${esc(fechaLegible)}</b>. Te vamos a confirmar el horario y el enlace de Google Meet en las próximas horas.`
-        : 'Recibimos tu consulta y te vamos a responder con una propuesta en menos de 24 horas hábiles. Si es urgente, escribinos por WhatsApp al +591 6396-8427.',
+        : 'Recibimos tu consulta y te vamos a responder con una propuesta en menos de 24 horas hábiles. Si es urgente, escribinos por WhatsApp al +591 5783-7764.',
       '',
     ),
   };
