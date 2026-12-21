@@ -201,6 +201,23 @@
   .carousel-nav .arrow-left{width:9px;height:9px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);}
   .carousel-nav .arrow-right{width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);}
 
+  /* PLANES */
+  .plan-base{display:grid;grid-template-columns:1fr auto;gap:28px 48px;align-items:center;border:1px solid var(--border);border-radius:var(--radius);padding:36px;background:var(--panel);}
+  .plan-base h3{font-size:24px;color:var(--text);margin-bottom:10px;}
+  .plan-base p{color:var(--text-dim);font-size:15px;line-height:1.6;max-width:560px;}
+  .plan-base-action{display:flex;flex-direction:column;gap:16px;align-items:flex-start;}
+  .plans-sub{font-size:18px;font-weight:600;color:var(--text);margin:44px 0 20px;}
+  .plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .plan-card{display:flex;flex-direction:column;border:1px solid var(--border-soft);border-radius:var(--radius);padding:28px 24px;background:var(--bg-alt);}
+  .plan-card h4{font-size:18px;color:var(--text);margin-bottom:18px;}
+  .plan-includes{font-size:13px;color:var(--text-dim);margin-bottom:4px;}
+  .plan-price{font-family:'Space Grotesk';font-weight:700;font-size:38px;line-height:1.1;letter-spacing:-0.02em;color:var(--text);}
+  .plan-price small{font-family:'Manrope';font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--text-dim);}
+  .plan-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin:24px 0 28px;}
+  .plan-list li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;color:var(--text-dim);}
+  .plan-list .check{margin-top:1px;}
+  .plan-card .btn{margin-top:auto;padding:13px 16px;}
+
   /* CONTACT */
   .cta-section{background:var(--panel);border:1px solid var(--border-soft);border-radius:28px;padding:60px;display:grid;grid-template-columns:1fr 1fr;gap:50px;}
   .cta-section h2{font-size:clamp(26px,3vw,36px);margin-bottom:16px;color:var(--text);}
@@ -289,7 +306,8 @@
     .nav-dropdown-menu a{padding:9px 0;}
     .nav-dropdown-menu .nav-dropdown-cta{border-top:none;padding-top:9px;}
     .feature-row,.highlight-row,.security-row{grid-template-columns:1fr;gap:16px;}
-    .integrations-grid{grid-template-columns:repeat(2,1fr);}
+    .integrations-grid,.plans-grid{grid-template-columns:repeat(2,1fr);}
+    .plan-base{grid-template-columns:1fr;}
     .cta-section{grid-template-columns:1fr;padding:36px;}
     .scheduler{padding:28px;}
     .scheduler-grid{grid-template-columns:1fr;gap:28px;}
@@ -300,7 +318,8 @@
   }
   @media (max-width:620px){
     .container,.container-narrow{padding:0 20px;}
-    .form-row{grid-template-columns:1fr;}
+    .form-row,.plans-grid{grid-template-columns:1fr;}
+    .plan-base{padding:28px 24px;}
     .footer-grid{grid-template-columns:1fr;}
     section{padding:64px 0;}
     .statement-section{padding:64px 0;}
@@ -319,6 +338,7 @@
       <div class="nav-links">
         <a href="#que-hacemos">Qué hacemos</a>
         <a href="#proyectos">Proyectos</a>
+        <a href="#planes">Planes</a>
         <div class="nav-dropdown" id="nav-dropdown">
           <button type="button" class="nav-dropdown-trigger" id="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
             Nosotros
@@ -534,6 +554,70 @@
   </div>
 </section>
 
+<section id="planes">
+  <div class="container">
+    <div class="section-label reveal">
+      <h2>Planes</h2>
+      <p>Construimos tu sistema y, si quieres, lo seguimos mejorando contigo cada mes.</p>
+    </div>
+    <div class="plan-base reveal">
+      <div>
+        <h3>Desarrollo de sistema</h3>
+        <p>Diseñamos y construimos el sistema a la medida de tu negocio. El precio depende de lo que necesites, así que lo definimos contigo en una cita.</p>
+      </div>
+      <div class="plan-base-action">
+        <div class="plan-price">A cotizar</div>
+        <a href="#agendar" class="btn btn-primary" data-plan="Desarrollo de sistema">Agendar cita <span class="btn-arrow"></span></a>
+      </div>
+    </div>
+    <h3 class="plans-sub reveal">Desarrollo de sistema + seguimiento mensual</h3>
+    <div class="plans-grid reveal">
+      <div class="plan-card">
+        <h4>Esencial</h4>
+        <span class="plan-includes">Desarrollo de sistema +</span>
+        <div class="plan-price">$20 <small>USD / mes</small></div>
+        <ul class="plan-list">
+          <li><span class="check">✓</span> <span>1 actualización al mes</span></li>
+          <li><span class="check">✓</span> <span>1 reporte mensual: financiero o del área que elijas</span></li>
+        </ul>
+        <a href="#agendar" class="btn btn-ghost" data-plan="Desarrollo + seguimiento Esencial ($20 USD/mes)" aria-label="Agendar cita para el plan Esencial">Agendar cita</a>
+      </div>
+      <div class="plan-card">
+        <h4>Crecimiento</h4>
+        <span class="plan-includes">Desarrollo de sistema +</span>
+        <div class="plan-price">$50 <small>USD / mes</small></div>
+        <ul class="plan-list">
+          <li><span class="check">✓</span> <span>2 actualizaciones al mes</span></li>
+          <li><span class="check">✓</span> <span>2 reportes mensuales de las áreas que elijas</span></li>
+        </ul>
+        <a href="#agendar" class="btn btn-ghost" data-plan="Desarrollo + seguimiento Crecimiento ($50 USD/mes)" aria-label="Agendar cita para el plan Crecimiento">Agendar cita</a>
+      </div>
+      <div class="plan-card">
+        <h4>Avanzado</h4>
+        <span class="plan-includes">Desarrollo de sistema +</span>
+        <div class="plan-price">$80 <small>USD / mes</small></div>
+        <ul class="plan-list">
+          <li><span class="check">✓</span> <span>Hasta 5 actualizaciones al mes</span></li>
+          <li><span class="check">✓</span> <span>3 tipos de reportes mensuales</span></li>
+          <li><span class="check">✓</span> <span>Soporte prioritario</span></li>
+        </ul>
+        <a href="#agendar" class="btn btn-ghost" data-plan="Desarrollo + seguimiento Avanzado ($80 USD/mes)" aria-label="Agendar cita para el plan Avanzado">Agendar cita</a>
+      </div>
+      <div class="plan-card">
+        <h4>Premium</h4>
+        <span class="plan-includes">Desarrollo de sistema +</span>
+        <div class="plan-price">$110 <small>USD / mes</small></div>
+        <ul class="plan-list">
+          <li><span class="check">✓</span> <span>Actualizaciones ilimitadas</span></li>
+          <li><span class="check">✓</span> <span>Reportes ilimitados</span></li>
+          <li><span class="check">✓</span> <span>Soporte prioritario</span></li>
+        </ul>
+        <a href="#agendar" class="btn btn-ghost" data-plan="Desarrollo + seguimiento Premium ($110 USD/mes)" aria-label="Agendar cita para el plan Premium">Agendar cita</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="nosotros">
   <div class="container-narrow">
     <span class="eyebrow reveal" style="justify-content:center;display:flex;margin-bottom:20px;">Nosotros</span>
@@ -705,6 +789,7 @@
         <h5>Empresa</h5>
         <a href="#nosotros">Nosotros</a>
         <a href="#proyectos">Proyectos</a>
+        <a href="#planes">Planes</a>
         <a href="#contacto">Contacto</a>
       </div>
       <div class="footer-col">
@@ -779,6 +864,21 @@
     }
     return false;
   }
+
+  // Al elegir un plan, se deja anotado en el mensaje del formulario de reunión.
+  (function(){
+    const mensaje = document.querySelector('#schedule-form textarea[name="mensaje"]');
+    if(!mensaje) return;
+    let ultimo = '';
+    document.querySelectorAll('[data-plan]').forEach(link => {
+      link.addEventListener('click', () => {
+        // No pisar lo que la persona ya escribió.
+        if(mensaje.value && mensaje.value !== ultimo) return;
+        ultimo = 'Me interesa el plan: ' + link.dataset.plan;
+        mensaje.value = ultimo;
+      });
+    });
+  })();
 
   // Si hay link de Calendly, se muestra Calendly en lugar del calendario propio.
   (function(){
